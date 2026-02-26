@@ -1,0 +1,879 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"/>
+<meta name="theme-color" content="#0A66C2"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-title" content="PDF for LinkedIn"/>
+<meta name="apple-mobile-web-app-status-bar-style" content="default"/>
+<link rel="apple-touch-icon" id="appleTouchIcon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 56 56'%3E%3Crect width='56' height='56' fill='%230A66C2'/%3E%3Cpath d='M14 19h6v20h-6V19zm3-9a3.5 3.5 0 110 7 3.5 3.5 0 010-7zM24 19h6v3h.08c.8-1.5 2.75-3.1 5.66-3.1C42 18.9 43 22.4 43 27.5V39h-6V28.6c0-2.4-.04-5.5-3.36-5.5-3.36 0-3.88 2.62-3.88 5.33V39h-6V19z' fill='white'/%3E%3C/svg%3E"/>
+<title>PDF for LinkedIn</title>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+:root{
+  --blue:#0A66C2;--blue-h:#084fa1;--blue-l:#EBF3FC;--blue-m:#c8e0f7;
+  --green:#00875A;
+  --bg:#F0F6FD;--sur:#fff;--sur2:#F5F9FF;
+  --bdr:rgba(10,102,194,0.1);--bdr2:rgba(0,0,0,0.07);
+  --tx:#0D1B2A;--tx2:#4A6080;--tx3:#9AB0C8;
+  --sh:0 2px 12px rgba(10,102,194,0.1),0 1px 3px rgba(0,0,0,0.05);
+  --sbtn:0 6px 20px rgba(10,102,194,0.38);
+  --r:16px;--nav:66px;
+  --font:-apple-system,BlinkMacSystemFont,'Segoe UI',system-ui,sans-serif;
+}
+body.dark{
+  --bg:#0D1B2A;--sur:#132134;--sur2:#1A2D42;
+  --bdr:rgba(10,102,194,0.22);--bdr2:rgba(255,255,255,0.07);
+  --tx:#E8F4FD;--tx2:#7BAFD4;--tx3:#3A6080;
+  --blue-l:rgba(10,102,194,0.15);--blue-m:rgba(10,102,194,0.28);
+  --sh:0 2px 12px rgba(0,0,0,0.35);
+}
+html,body{height:100%;overflow:hidden}
+body{font-family:var(--font);background:var(--bg);color:var(--tx);transition:background .3s,color .3s}
+
+/* SPLASH — pure CSS, guaranteed to finish regardless of JS */
+#sp{position:fixed;inset:0;background:linear-gradient(150deg,#0A66C2,#063d80);display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:999;animation:spHide .35s ease 1.1s forwards;pointer-events:none}
+@keyframes spHide{to{opacity:0;visibility:hidden;transform:scale(1.03)}}
+.sp-ico{width:80px;height:80px;background:#fff;border-radius:20px;display:flex;align-items:center;justify-content:center;margin-bottom:20px;box-shadow:0 10px 36px rgba(0,0,0,.22);animation:pop .5s cubic-bezier(.34,1.56,.64,1)}
+.sp-t{color:#fff;font-size:1.45rem;font-weight:800;letter-spacing:-.03em;margin-bottom:5px;animation:fu .4s ease .1s both}
+.sp-s{color:rgba(255,255,255,.65);font-size:.82rem;animation:fu .4s ease .2s both;margin-bottom:44px}
+.sp-track{width:120px;height:3px;background:rgba(255,255,255,.2);border-radius:10px;overflow:hidden}
+.sp-bar{height:100%;background:#fff;border-radius:10px;width:0;animation:barFill .95s ease forwards}
+@keyframes barFill{to{width:100%}}
+@keyframes pop{from{opacity:0;transform:scale(.65) translateY(18px)}}
+@keyframes fu{from{opacity:0;transform:translateY(10px)}}
+
+/* APP — fades in after splash */
+#app{display:flex;flex-direction:column;height:100dvh;overflow:hidden;opacity:0;animation:appShow .3s ease 1.15s forwards}
+@keyframes appShow{to{opacity:1}}
+
+.hdr{background:var(--sur);border-bottom:1px solid var(--bdr2);box-shadow:var(--sh);flex-shrink:0;z-index:10}
+.hdr-in{max-width:520px;margin:0 auto;display:flex;align-items:center;gap:11px;padding:10px 16px}
+.h-logo{width:40px;height:40px;flex-shrink:0;cursor:pointer;border-radius:11px;overflow:hidden;position:relative}
+.h-logo svg,.h-logo img{width:100%;height:100%;display:block;object-fit:cover}
+.h-txt{flex:1;min-width:0}
+.h-name{font-size:1rem;font-weight:700;letter-spacing:-.02em;color:var(--tx);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.h-sub{font-size:.68rem;color:var(--tx2)}
+.h-inst{display:none;align-items:center;gap:5px;padding:7px 12px;background:var(--blue-l);color:var(--blue);border:none;border-radius:8px;font-size:.76rem;font-weight:700;cursor:pointer;font-family:var(--font);flex-shrink:0}
+.h-inst.on{display:flex}
+
+.pages{flex:1;overflow:hidden;position:relative}
+.page{position:absolute;inset:0;overflow-y:auto;overflow-x:hidden;display:none;padding:14px 14px calc(var(--nav) + 48px);-webkit-overflow-scrolling:touch}
+.page.on{display:block;animation:pg .28s ease}
+.pi{max-width:520px;margin:0 auto}
+@keyframes pg{from{opacity:0;transform:translateY(7px)}}
+
+.card{background:var(--sur);border-radius:var(--r);padding:18px;margin-bottom:12px;box-shadow:var(--sh);border:1px solid var(--bdr2);transition:background .3s}
+.ch{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+.ct{font-size:.93rem;font-weight:700;color:var(--tx);letter-spacing:-.01em}
+.cb{font-size:.7rem;color:var(--tx2);background:var(--sur2);padding:3px 9px;border-radius:20px;font-weight:600}
+
+.uz{border:2px dashed var(--blue-m);background:linear-gradient(135deg,var(--sur),var(--sur2));cursor:pointer;text-align:center;transition:all .18s;padding:26px 18px}
+.uz.dg{border-color:var(--blue);background:var(--blue-l);transform:scale(.99)}
+.uz-ring{width:68px;height:68px;background:var(--blue-l);border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto 14px;color:var(--blue)}
+.uz-ring svg{width:32px;height:32px}
+.uz-t{font-size:1.1rem;font-weight:700;color:var(--tx);margin-bottom:5px}
+.uz-s{font-size:.8rem;color:var(--tx2);line-height:1.6;margin-bottom:18px}
+.uz-fmt{font-size:.68rem;color:var(--tx3);font-family:monospace;background:var(--sur2);padding:2px 7px;border-radius:4px;border:1px solid var(--bdr)}
+
+.gg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:10px}
+.gi{position:relative;aspect-ratio:1;border-radius:10px;overflow:hidden;cursor:grab;box-shadow:var(--sh);background:#c8d8e8;transition:transform .18s,opacity .18s}
+.gi.dg{opacity:.4;transform:scale(.92)}
+.gi.ov{outline:2.5px solid var(--blue);transform:scale(.97)}
+.gi img{width:100%;height:100%;object-fit:cover;pointer-events:none;user-select:none;display:block}
+.gi-n{position:absolute;bottom:4px;left:4px;background:rgba(0,0,0,.6);color:#fff;font-size:.58rem;font-weight:700;padding:2px 6px;border-radius:4px;font-family:monospace}
+.gi-d{position:absolute;top:4px;right:4px;width:22px;height:22px;background:rgba(200,20,20,.88);border:none;border-radius:50%;color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0}
+.gi-d svg{width:10px;height:10px}
+.btn-am{width:100%;display:flex;align-items:center;justify-content:center;gap:6px;padding:10px;background:var(--blue-l);color:var(--blue);border:none;border-radius:10px;font-size:.83rem;font-weight:700;cursor:pointer;font-family:var(--font)}
+
+.rr{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
+.ro{position:relative;background:var(--sur2);border:2px solid var(--bdr2);border-radius:12px;padding:18px 12px 12px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:7px;transition:all .18s;font-family:var(--font);overflow:visible}
+.ro.sel{border-color:var(--blue);background:var(--blue-l)}
+.r-rec{position:absolute;top:-10px;left:50%;transform:translateX(-50%);background:var(--green);color:#fff;font-size:.6rem;font-weight:800;padding:2px 9px;border-radius:20px;white-space:nowrap}
+.r-th{background:var(--blue);border-radius:4px;opacity:.5;transition:opacity .18s}
+.ro.sel .r-th{opacity:1}
+.rp{width:25px;height:33px}.rsq{width:30px;height:30px}
+.r-nm{font-size:.8rem;font-weight:700;color:var(--tx)}
+.r-px{font-size:.65rem;color:var(--tx2);font-family:monospace}
+
+.tl{display:flex;flex-direction:column;gap:10px}
+.tr{display:flex;align-items:center;gap:12px;cursor:pointer;user-select:none}
+.tr input{display:none}
+.tt{width:40px;height:23px;background:var(--bdr2);border-radius:12px;position:relative;flex-shrink:0;transition:background .18s}
+.tr input:checked+.tt{background:var(--blue)}
+.td{position:absolute;top:3px;left:3px;width:17px;height:17px;background:#fff;border-radius:50%;box-shadow:0 1px 4px rgba(0,0,0,.2);transition:transform .18s}
+.tr input:checked+.tt .td{transform:translateX(17px)}
+.tl-lb{font-size:.86rem;color:var(--tx);font-weight:500}
+
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:12px 20px;border:none;border-radius:50px;font-size:.88rem;font-weight:700;cursor:pointer;font-family:var(--font);transition:all .18s}
+.btn-p{background:var(--blue);color:#fff;box-shadow:var(--sbtn)}
+.btn-g{background:transparent;color:var(--tx2);border:1.5px solid var(--bdr2)}
+.btn-o{background:transparent;color:var(--tx);border:1.5px solid var(--bdr2)}
+.btn-f{width:100%}
+
+.bcv{width:100%;display:flex;align-items:center;justify-content:center;gap:10px;padding:17px;background:linear-gradient(135deg,#0A66C2,#063d80);color:#fff;border:none;border-radius:50px;font-size:1.02rem;font-weight:800;cursor:pointer;font-family:var(--font);transition:all .18s;box-shadow:0 8px 28px rgba(10,102,194,.42);margin-bottom:12px;min-height:56px}
+.bcv:disabled{opacity:.55;cursor:not-allowed}
+.bcv svg{width:19px;height:19px;flex-shrink:0}
+.spin{width:18px;height:18px;border:2.5px solid rgba(255,255,255,.3);border-top-color:#fff;border-radius:50%;animation:spin .65s linear infinite;flex-shrink:0}
+@keyframes spin{to{transform:rotate(360deg)}}
+.prog-wrap{width:100%;height:5px;background:rgba(255,255,255,.25);border-radius:10px;overflow:hidden;margin-top:9px}
+.prog-bar{height:100%;background:#fff;border-radius:10px;width:0;transition:width .3s ease}
+
+.dla{background:var(--sur);border-radius:var(--r);padding:20px;text-align:center;box-shadow:var(--sh);border:1px solid var(--bdr2);animation:su .35s ease}
+@keyframes su{from{opacity:0;transform:translateY(12px)}}
+.dl-ok{display:flex;align-items:center;justify-content:center;gap:8px;color:var(--green);font-weight:800;margin-bottom:14px;font-size:.9rem}
+.dl-ok svg{width:20px;height:20px}
+.bdl{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;padding:15px;background:var(--green);color:#fff;border:none;border-radius:50px;font-size:.93rem;font-weight:800;cursor:pointer;font-family:var(--font);box-shadow:0 6px 20px rgba(0,135,90,.32);margin-bottom:10px}
+.bdl svg{width:17px;height:17px}
+
+.emp{text-align:center;padding:6px 0 10px;color:var(--tx3);font-size:.8rem;display:flex;flex-direction:column;align-items:center;gap:9px}
+.emp svg{width:34px;height:34px;opacity:.28}
+
+.sth2{font-size:1.45rem;font-weight:800;letter-spacing:-.04em;color:var(--tx);margin-bottom:14px}
+.th-opts{display:flex;flex-direction:column;gap:8px;margin-top:12px}
+.thop{display:flex;align-items:center;gap:12px;padding:12px 14px;background:var(--sur2);border-radius:10px;cursor:pointer;border:1.5px solid transparent;user-select:none;transition:all .18s}
+.thop.on{border-color:var(--blue);background:var(--blue-l)}
+.thop input{display:none}
+.th-ico{font-size:1.1rem}
+.thop-l{flex:1;font-size:.86rem;font-weight:600;color:var(--tx)}
+.th-ck{width:20px;height:20px;border-radius:50%;background:var(--bdr2);display:flex;align-items:center;justify-content:center;color:transparent;transition:all .18s;flex-shrink:0}
+.thop.on .th-ck{background:var(--blue);color:#fff}
+.th-ck svg{width:11px;height:11px}
+.fl{display:block;font-size:.7rem;font-weight:700;color:var(--tx2);margin-bottom:5px;text-transform:uppercase;letter-spacing:.06em}
+.fi{width:100%;padding:11px 13px;border:1.5px solid var(--bdr2);border-radius:10px;font-size:.9rem;font-family:var(--font);background:var(--sur2);color:var(--tx);outline:none;transition:border-color .18s}
+.fi:focus{border-color:var(--blue)}
+.fh{font-size:.72rem;color:var(--tx3);margin-bottom:8px}
+.fg{margin-bottom:15px}.fg:last-child{margin-bottom:0}
+.ir{display:flex;align-items:center;gap:11px}
+.ip{width:50px;height:50px;border-radius:13px;overflow:hidden;border:1.5px solid var(--bdr2);flex-shrink:0;display:flex;align-items:center;justify-content:center;background:var(--blue-l)}
+.ip svg,.ip img{width:100%;height:100%;object-fit:cover;display:block}
+.abt{display:flex;align-items:center;justify-content:space-between;margin-top:10px}
+.abt-v{font-size:.86rem;font-weight:700;color:var(--tx);margin-bottom:3px}
+.abt-a{font-size:.76rem;color:var(--tx2);margin-bottom:6px}
+.abt-lk{font-size:.8rem;color:var(--blue);text-decoration:none;font-weight:700}
+.abt-ico{width:50px;height:50px;border-radius:13px;overflow:hidden;padding:7px;background:var(--blue-l);flex-shrink:0}
+.abt-ico svg{width:100%;height:100%}
+.ic-cta{border:2px solid var(--blue);background:var(--blue-l)}
+.ic-desc{font-size:.81rem;color:var(--tx2);margin:7px 0 13px;line-height:1.5}
+.sep{height:1px;background:var(--bdr2);margin:13px 0}
+
+.bnav{position:fixed;bottom:0;left:0;right:0;height:var(--nav);background:var(--sur);border-top:1px solid var(--bdr2);display:flex;z-index:20;box-shadow:0 -3px 16px rgba(0,0,0,.06)}
+.nb{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;border:none;background:none;color:var(--tx3);cursor:pointer;font-family:var(--font);font-size:.65rem;font-weight:700;letter-spacing:.03em;transition:color .18s;padding-bottom:env(safe-area-inset-bottom,0);position:relative}
+.nb svg{width:23px;height:23px;transition:transform .2s}
+.nb.on{color:var(--blue)}
+.nb.on svg{transform:scale(1.1)}
+.nb-ind{position:absolute;top:0;left:50%;transform:translateX(-50%);width:26px;height:3px;background:var(--blue);border-radius:0 0 4px 4px;opacity:0;transition:opacity .2s}
+.nb.on .nb-ind{opacity:1}
+
+.toast{position:fixed;bottom:calc(var(--nav)+12px);left:50%;transform:translateX(-50%) translateY(16px);background:var(--tx);color:var(--bg);padding:9px 18px;border-radius:50px;font-size:.8rem;font-weight:700;opacity:0;pointer-events:none;transition:all .28s;z-index:200;white-space:nowrap;max-width:88vw}
+.toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+
+.dlb{position:fixed;bottom:calc(var(--nav)+12px);left:12px;right:12px;background:var(--sur);border-radius:16px;padding:14px 16px;box-shadow:0 8px 32px rgba(0,0,0,0.18);display:flex;align-items:center;gap:13px;z-index:300;transform:translateY(130%);transition:transform .4s cubic-bezier(.34,1.56,.64,1);border:1.5px solid rgba(0,180,90,0.25)}
+.dlb.on{transform:translateY(0)}
+.dlb-ic{width:42px;height:42px;background:linear-gradient(135deg,#00c853,#00875A);border-radius:11px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.dlb-ic svg{width:21px;height:21px;stroke:#fff}
+.dlb-tx{flex:1;min-width:0}
+.dlb-ti{font-size:.88rem;font-weight:800;color:var(--tx);margin-bottom:2px}
+.dlb-sb{font-size:.73rem;color:var(--tx2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dlb-x{width:26px;height:26px;border:none;background:var(--bdr2);border-radius:50%;display:flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0;color:var(--tx2);padding:0}
+.dlb-x svg{width:12px;height:12px}
+
+.mod{position:fixed;inset:0;background:rgba(0,0,0,.88);z-index:400;display:flex;align-items:center;justify-content:center;padding:20px;opacity:0;pointer-events:none;transition:opacity .2s}
+.mod.on{opacity:1;pointer-events:auto}
+.mod img{max-width:100%;max-height:80vh;border-radius:10px;object-fit:contain}
+.mod-x{position:absolute;top:18px;right:18px;width:34px;height:34px;background:rgba(255,255,255,.15);border:none;border-radius:50%;color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer}
+.mod-x svg{width:17px;height:17px}
+.h{display:none!important}
+
+/* NOTIFIKASI DOWNLOAD TENGAH */
+.dlnotif{position:fixed;inset:0;z-index:500;display:flex;align-items:center;justify-content:center;padding:24px;pointer-events:none;opacity:0;transition:opacity .3s ease}
+.dlnotif.on{opacity:1;pointer-events:auto}
+.dlnotif-bg{position:absolute;inset:0;background:rgba(0,0,0,0.55);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px)}
+.dlnotif-box{position:relative;background:var(--sur);border-radius:24px;padding:32px 28px;text-align:center;max-width:300px;width:100%;box-shadow:0 20px 60px rgba(0,0,0,0.3);transform:scale(.85) translateY(20px);transition:transform .35s cubic-bezier(.34,1.56,.64,1)}
+.dlnotif.on .dlnotif-box{transform:scale(1) translateY(0)}
+.dlnotif-ring{width:72px;height:72px;border-radius:50%;background:linear-gradient(135deg,#00c853,#00875A);display:flex;align-items:center;justify-content:center;margin:0 auto 18px;box-shadow:0 8px 24px rgba(0,135,90,0.35)}
+.dlnotif-ring svg{width:34px;height:34px;stroke:#fff}
+.dlnotif-title{font-size:1.15rem;font-weight:800;color:var(--tx);margin-bottom:6px;letter-spacing:-.02em}
+.dlnotif-sub{font-size:.82rem;color:var(--tx2);line-height:1.5;margin-bottom:22px}
+.dlnotif-btn{width:100%;padding:13px;background:linear-gradient(135deg,#0A66C2,#063d80);color:#fff;border:none;border-radius:50px;font-size:.92rem;font-weight:800;cursor:pointer;font-family:var(--font);box-shadow:0 6px 20px rgba(10,102,194,.35)}
+</style>
+</head>
+<body class="light">
+
+<!-- SPLASH: animates out via pure CSS at 1.1s — no JS dependency -->
+<div id="sp">
+  <div class="sp-ico">
+    <svg width="52" height="52" viewBox="0 0 56 56" fill="none"><rect width="56" height="56" rx="14" fill="#0A66C2"/><path d="M14 19h6v20h-6V19zm3-9a3.5 3.5 0 110 7 3.5 3.5 0 010-7zM24 19h6v3h.08c.8-1.5 2.75-3.1 5.66-3.1C42 18.9 43 22.4 43 27.5V39h-6V28.6c0-2.4-.04-5.5-3.36-5.5-3.36 0-3.88 2.62-3.88 5.33V39h-6V19z" fill="white"/></svg>
+  </div>
+  <div class="sp-t">PDF for LinkedIn</div>
+  <div class="sp-s">Create perfect carousel PDFs instantly</div>
+  <div class="sp-track"><div class="sp-bar"></div></div>
+</div>
+
+<!-- APP -->
+<div id="app">
+  <header class="hdr">
+    <div class="hdr-in">
+      <div class="h-logo" id="hLogo" onclick="switchTab('settings')">
+        <svg viewBox="0 0 56 56" fill="none" id="hSvg"><rect width="56" height="56" fill="#0A66C2"/><path d="M14 19h6v20h-6V19zm3-9a3.5 3.5 0 110 7 3.5 3.5 0 010-7zM24 19h6v3h.08c.8-1.5 2.75-3.1 5.66-3.1C42 18.9 43 22.4 43 27.5V39h-6V28.6c0-2.4-.04-5.5-3.36-5.5-3.36 0-3.88 2.62-3.88 5.33V39h-6V19z" fill="white"/></svg>
+        <img id="hImg" src="" alt="" style="display:none;position:absolute;inset:0;width:100%;height:100%;object-fit:cover"/>
+      </div>
+      <div class="h-txt">
+        <div class="h-name" id="hName">PDF for LinkedIn</div>
+        <div class="h-sub">LinkedIn Carousel PDF Maker</div>
+      </div>
+      <button class="h-inst" id="instBtn" onclick="triggerInstall()">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 15V3m0 12-4-4m4 4 4-4M2 17l.621 2.485A2 2 0 004.561 21h14.878a2 2 0 001.94-1.515L22 17"/></svg>
+        Install
+      </button>
+    </div>
+  </header>
+
+  <div class="pages">
+    <div class="page on" id="pgHome">
+      <div class="pi">
+
+        <div class="card uz" id="uz">
+          <input type="file" id="fi" accept="image/jpeg,image/png,image/webp" multiple hidden/>
+          <div class="uz-ring">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg>
+          </div>
+          <div class="uz-t">Upload Gambar</div>
+          <div class="uz-s">Drag & drop atau ketuk untuk memilih<br><span class="uz-fmt">JPG · PNG · WEBP</span></div>
+          <button class="btn btn-p" style="font-size:.85rem;padding:11px 22px" onclick="event.stopPropagation();document.getElementById('fi').click()">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 5v14m-7-7 7-7 7 7"/></svg>
+            Pilih Gambar
+          </button>
+        </div>
+
+        <div class="card h" id="gcCard">
+          <div class="ch">
+            <span class="ct">Gambar Kamu</span>
+            <span class="cb" id="gcCount">0 gambar</span>
+          </div>
+          <div class="gg" id="gg"></div>
+          <button class="btn-am" onclick="document.getElementById('fi').click()">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 5v14m-7-7h14"/></svg>
+            Tambah gambar lagi
+          </button>
+        </div>
+
+        <div class="card">
+          <div class="ch"><span class="ct">Pengaturan Output</span></div>
+          <div class="rr">
+            <button class="ro sel" id="rPort" onclick="selRatio('portrait')">
+              <div class="r-rec">Recommended</div>
+              <div class="r-th rp"></div>
+              <div class="r-nm">Portrait</div>
+              <div class="r-px">1080 × 1350 px</div>
+            </button>
+            <button class="ro" id="rSq" onclick="selRatio('square')">
+              <div class="r-th rsq"></div>
+              <div class="r-nm">Square</div>
+              <div class="r-px">1080 × 1080 px</div>
+            </button>
+          </div>
+          <div class="tl">
+            <label class="tr">
+              <input type="checkbox" id="chkN" checked/>
+              <div class="tt"><div class="td"></div></div>
+              <span class="tl-lb">Nomor halaman</span>
+            </label>
+          </div>
+        </div>
+
+        <div style="padding-bottom:16px">
+          <button class="bcv" id="cvBtn" onclick="doConvert()">
+            <span id="bNorm" style="display:flex;align-items:center;gap:9px">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+              Konversi ke PDF LinkedIn
+            </span>
+            <span id="bLoad" style="display:none;flex-direction:column;align-items:center;gap:8px;width:100%">
+              <span style="display:flex;align-items:center;gap:9px"><div class="spin"></div><span id="bTxt">Memproses...</span></span>
+              <div class="prog-wrap"><div class="prog-bar" id="progBar"></div></div>
+            </span>
+          </button>
+
+          <div class="dla h" id="dlArea">
+            <div class="dl-ok">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M22 11.08V12a10 10 0 11-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+              PDF siap! <span id="pgLbl" style="color:var(--tx2);font-weight:500"></span>
+            </div>
+            <button class="bdl" onclick="dlPDF()">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 15V3m0 12-4-4m4 4 4-4M2 17l.621 2.485A2 2 0 004.561 21h14.878a2 2 0 001.94-1.515L22 17"/></svg>
+              Download PDF
+            </button>
+            <button class="btn btn-g btn-f" onclick="resetApp()">Mulai ulang</button>
+          </div>
+        </div>
+
+        <div class="emp" id="empHint">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3"><path d="M12 5v14m-7-7 7 7 7-7"/><path d="M3 15v4a2 2 0 002 2h14a2 2 0 002-2v-4"/></svg>
+          Upload gambar di atas untuk memulai
+        </div>
+      </div>
+    </div>
+
+    <div class="page" id="pgSet">
+      <div class="pi">
+        <h2 class="sth2">Pengaturan</h2>
+
+        <div class="card">
+          <span class="ct">Tema</span>
+          <div class="th-opts">
+            <label class="thop on" id="thL" onclick="setTheme('light')">
+              <input type="radio" name="th" value="light" checked/>
+              <div class="th-ico">☀️</div>
+              <span class="thop-l">Mode Terang</span>
+              <div class="th-ck"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></div>
+            </label>
+            <label class="thop" id="thD" onclick="setTheme('dark')">
+              <input type="radio" name="th" value="dark"/>
+              <div class="th-ico">🌙</div>
+              <span class="thop-l">Mode Gelap</span>
+              <div class="th-ck"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></div>
+            </label>
+          </div>
+        </div>
+
+        <div class="card">
+          <span class="ct">Kustomisasi App</span>
+          <div class="sep"></div>
+          <div class="fg">
+            <label class="fl">Nama App</label>
+            <input class="fi" id="anInput" type="text" value="PDF for LinkedIn" placeholder="Masukkan nama app" oninput="setAppName(this.value)"/>
+          </div>
+          <div class="fg">
+            <label class="fl">Ikon App</label>
+            <div class="fh">Upload ikon PNG (512×512 disarankan)</div>
+            <div class="ir">
+              <div class="ip" id="iconPrev">
+                <svg viewBox="0 0 56 56" fill="none"><rect width="56" height="56" fill="#0A66C2"/><path d="M14 19h6v20h-6V19zm3-9a3.5 3.5 0 110 7 3.5 3.5 0 010-7zM24 19h6v3h.08c.8-1.5 2.75-3.1 5.66-3.1C42 18.9 43 22.4 43 27.5V39h-6V28.6c0-2.4-.04-5.5-3.36-5.5-3.36 0-3.88 2.62-3.88 5.33V39h-6V19z" fill="white"/></svg>
+              </div>
+              <button class="btn btn-o" onclick="document.getElementById('icInput').click()">Upload PNG</button>
+              <input type="file" id="icInput" accept="image/*" hidden onchange="setIcon(this)"/>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <span class="ct">Tentang</span>
+          <div class="abt">
+            <div>
+              <div class="abt-v">Versi 1.0</div>
+              <div class="abt-a">Dibuat untuk kreator LinkedIn</div>
+              <a class="abt-lk" href="/cdn-cgi/l/email-protection#d4b2b1b1b0b6b5b7bf94b1acb5b9a4b8b1fab7bbb9">Kirim Feedback ↗</a>
+            </div>
+            <div class="abt-ico">
+              <svg viewBox="0 0 56 56" fill="none"><rect width="56" height="56" fill="#0A66C2"/><path d="M14 19h6v20h-6V19zm3-9a3.5 3.5 0 110 7 3.5 3.5 0 010-7zM24 19h6v3h.08c.8-1.5 2.75-3.1 5.66-3.1C42 18.9 43 22.4 43 27.5V39h-6V28.6c0-2.4-.04-5.5-3.36-5.5-3.36 0-3.88 2.62-3.88 5.33V39h-6V19z" fill="white"/></svg>
+            </div>
+          </div>
+        </div>
+
+        <div class="card ic-cta h" id="icCard">
+          <span class="ct">Install App</span>
+          <p class="ic-desc">Tambahkan ke home screen — bisa offline dan buka instan seperti app native.</p>
+          <button class="btn btn-p btn-f" onclick="triggerInstall()">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 15V3m0 12-4-4m4 4 4-4M2 17l.621 2.485A2 2 0 004.561 21h14.878a2 2 0 001.94-1.515L22 17"/></svg>
+            Tambah ke Home Screen
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <nav class="bnav">
+    <button class="nb on" id="nbHome" onclick="switchTab('home')">
+      <div class="nb-ind"></div>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m3 9 9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+      Home
+    </button>
+    <button class="nb" id="nbSet" onclick="switchTab('settings')">
+      <div class="nb-ind"></div>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83-2.83l.06-.06A1.65 1.65 0 004.68 15a1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 012.83-2.83l.06.06A1.65 1.65 0 009 4.68a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 2.83l-.06.06A1.65 1.65 0 0019.4 9a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z"/></svg>
+      Settings
+    </button>
+  </nav>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<div class="dlb" id="dlb">
+  <div class="dlb-ic"><svg viewBox="0 0 24 24" fill="none" stroke-width="2.5"><path stroke="currentColor" d="M12 15V3m0 12-4-4m4 4 4-4M2 17l.621 2.485A2 2 0 004.561 21h14.878a2 2 0 001.94-1.515L22 17"/></svg></div>
+  <div class="dlb-tx">
+    <div class="dlb-ti">PDF Berhasil Diunduh! 🎉</div>
+    <div class="dlb-sb" id="dlbSub">Cek folder Downloads kamu</div>
+  </div>
+  <button class="dlb-x" onclick="closeDlb()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+</div>
+
+<div class="mod" id="mod" onclick="closeMod()">
+  <button class="mod-x" onclick="closeMod()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+  <img id="modImg" src="" alt=""/>
+</div>
+
+<!-- NOTIFIKASI DOWNLOAD TENGAH -->
+<div class="dlnotif" id="dlnotif">
+  <div class="dlnotif-bg" onclick="closeDlNotif()"></div>
+  <div class="dlnotif-box">
+    <div class="dlnotif-ring">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+    </div>
+    <div class="dlnotif-title">PDF Berhasil Diunduh! 🎉</div>
+    <div class="dlnotif-sub" id="dlnotifSub">File tersimpan di folder Downloads kamu</div>
+    <button class="dlnotif-btn" onclick="closeDlNotif()">Oke, Terima Kasih!</button>
+  </div>
+</div>
+
+<script data-cfasync="false" src="/cdn-cgi/scripts/5c5dd728/cloudflare-static/email-decode.min.js"></script><script>
+'use strict';
+let imgs=[],ratio='portrait',pdfBytes=null,dragId=null,uid=0;
+const W=1080,HEIGHTS={portrait:1350,square:1080};
+
+// Init — runs immediately, no event listener needed
+try{
+  const t=localStorage.getItem('theme')||'light';
+  const n=localStorage.getItem('appName')||'PDF for LinkedIn';
+  const ic=localStorage.getItem('appIcon')||'';
+  setTheme(t,true);
+  setAppName(n,true);
+  document.getElementById('anInput').value=n;
+  if(ic)applyIcon(ic);
+}catch(e){}
+// Remove splash from DOM after CSS animation completes
+setTimeout(()=>{const s=document.getElementById('sp');if(s)s.remove();},1600);
+
+function switchTab(t){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('on'));
+  document.querySelectorAll('.nb').forEach(b=>b.classList.remove('on'));
+  document.getElementById(t==='home'?'pgHome':'pgSet').classList.add('on');
+  document.getElementById(t==='home'?'nbHome':'nbSet').classList.add('on');
+}
+
+function setTheme(t,s){
+  document.body.className=t;
+  document.getElementById('thL').classList.toggle('on',t==='light');
+  document.getElementById('thD').classList.toggle('on',t==='dark');
+  if(!s){try{localStorage.setItem('theme',t);}catch(e){}toast('Tema diperbarui');}
+}
+
+function setAppName(v,s){
+  const n=(v||'').trim()||'PDF for LinkedIn';
+  document.getElementById('hName').textContent=n;
+  document.title=n;
+  if(!s){try{localStorage.setItem('appName',n);}catch(e){}}
+  // Update PWA manifest jika sudah siap
+  if(!s&&typeof _pwaHookName==='function')_pwaHookName(v);
+}
+
+function setIcon(input){
+  const f=input.files[0];if(!f)return;
+  const r=new FileReader();
+  r.onload=e=>{applyIcon(e.target.result);try{localStorage.setItem('appIcon',e.target.result);}catch(e){}toast('Ikon diperbarui!');};
+  r.readAsDataURL(f);
+}
+function applyIcon(src){
+  document.getElementById('iconPrev').innerHTML=`<img src="${src}" style="width:100%;height:100%;object-fit:cover;border-radius:11px"/>`;
+  document.getElementById('hSvg').style.display='none';
+  const hi=document.getElementById('hImg');hi.src=src;hi.style.display='block';
+  // Update PWA manifest jika sudah siap
+  if(typeof _pwaHookIcon==='function')_pwaHookIcon(src);
+}
+
+document.getElementById('fi').addEventListener('change',function(){addFiles([...this.files]);this.value='';});
+const uzEl=document.getElementById('uz');
+uzEl.addEventListener('click',()=>document.getElementById('fi').click());
+uzEl.addEventListener('dragover',e=>{e.preventDefault();uzEl.classList.add('dg');});
+uzEl.addEventListener('dragleave',()=>uzEl.classList.remove('dg'));
+uzEl.addEventListener('drop',e=>{e.preventDefault();uzEl.classList.remove('dg');addFiles([...e.dataTransfer.files].filter(f=>f.type.startsWith('image/')));});
+
+function addFiles(files){
+  if(!files.length)return;
+  const res=new Array(files.length);
+  let done=0;
+  files.forEach((f,idx)=>{
+    const r=new FileReader();
+    r.onload=e=>{
+      res[idx]={id:++uid,dataURL:e.target.result,name:f.name};
+      if(++done===files.length){res.forEach(it=>imgs.push(it));renderGallery();resetPDF();}
+    };
+    r.readAsDataURL(f);
+  });
+}
+
+function renderGallery(){
+  const gg=document.getElementById('gg'),card=document.getElementById('gcCard'),emp=document.getElementById('empHint');
+  if(!imgs.length){card.classList.add('h');emp.style.display='';return;}
+  const first=card.classList.contains('h');
+  card.classList.remove('h');emp.style.display='none';
+  document.getElementById('gcCount').textContent=`${imgs.length} gambar`;
+  gg.innerHTML='';
+  imgs.forEach((img,i)=>{
+    const d=document.createElement('div');
+    d.className='gi';d.draggable=true;d.dataset.id=img.id;
+    d.innerHTML=`<img src="${img.dataURL}" alt="${i}" onclick="openMod('${img.dataURL}')"/>
+      <div class="gi-n">${i+1}</div>
+      <button class="gi-d" onclick="delImg(${img.id});event.stopPropagation()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M18 6 6 18M6 6l12 12"/></svg></button>`;
+    d.addEventListener('dragstart',()=>{dragId=img.id;d.classList.add('dg');});
+    d.addEventListener('dragend',()=>{d.classList.remove('dg');gg.querySelectorAll('.gi').forEach(g=>g.classList.remove('ov'));});
+    d.addEventListener('dragover',e=>{e.preventDefault();if(dragId!==img.id)d.classList.add('ov');});
+    d.addEventListener('dragleave',()=>d.classList.remove('ov'));
+    d.addEventListener('drop',e=>{e.preventDefault();d.classList.remove('ov');if(dragId!==img.id)reorder(dragId,img.id);});
+    touchDrag(d,img.id);
+    gg.appendChild(d);
+  });
+  if(first)setTimeout(()=>document.getElementById('cvBtn').scrollIntoView({behavior:'smooth',block:'end'}),350);
+}
+
+function delImg(id){imgs=imgs.filter(i=>i.id!==id);renderGallery();resetPDF();toast('Gambar dihapus');}
+function reorder(fid,tid){
+  const fi=imgs.findIndex(i=>i.id===fid),ti=imgs.findIndex(i=>i.id===tid);
+  if(fi<0||ti<0)return;
+  const[it]=imgs.splice(fi,1);imgs.splice(ti,0,it);
+  renderGallery();resetPDF();
+}
+function touchDrag(el,id){
+  let y0,si;
+  el.addEventListener('touchstart',e=>{y0=e.touches[0].clientY;si=imgs.findIndex(i=>i.id===id);el.classList.add('dg');},{passive:true});
+  el.addEventListener('touchmove',e=>e.preventDefault(),{passive:false});
+  el.addEventListener('touchend',e=>{
+    el.classList.remove('dg');
+    const steps=Math.round((e.changedTouches[0].clientY-y0)/(el.offsetHeight+8));
+    if(!steps)return;
+    const ni=Math.max(0,Math.min(imgs.length-1,si+steps));
+    if(ni!==si){const[it]=imgs.splice(si,1);imgs.splice(ni,0,it);renderGallery();resetPDF();}
+  },{passive:true});
+}
+
+function selRatio(r){
+  ratio=r;
+  document.getElementById('rPort').classList.toggle('sel',r==='portrait');
+  document.getElementById('rSq').classList.toggle('sel',r==='square');
+  resetPDF();
+}
+
+function resetPDF(){
+  pdfBytes=null;
+  document.getElementById('dlArea').classList.add('h');
+  document.getElementById('bNorm').style.display='flex';
+  document.getElementById('bLoad').style.display='none';
+  document.getElementById('cvBtn').disabled=false;
+  setProg(0);
+}
+function setProg(p){document.getElementById('progBar').style.width=p+'%';}
+
+async function doConvert(){
+  if(!imgs.length){toast('⚠️ Upload minimal 1 gambar dulu');return;}
+  const btn=document.getElementById('cvBtn');
+  btn.disabled=true;
+  document.getElementById('bNorm').style.display='none';
+  document.getElementById('bLoad').style.display='flex';
+  const addNums=document.getElementById('chkN').checked;
+  const H=HEIGHTS[ratio];
+  try{
+    const pages=[];
+    for(let i=0;i<imgs.length;i++){
+      document.getElementById('bTxt').textContent=`Memproses ${i+1} dari ${imgs.length}...`;
+      setProg(Math.round((i/imgs.length)*80));
+      await tick();
+      await new Promise(res=>{
+        const im=new Image();
+        im.onload=()=>{
+          const iw=im.naturalWidth||im.width,ih=im.naturalHeight||im.height;
+          const H=HEIGHTS[ratio];
+
+          // Gunakan resolusi asli gambar jika lebih besar dari 1080
+          // agar tidak ada downscale yang merusak kualitas
+          const sc=Math.min(W/iw,H/ih);
+          // Jika gambar lebih besar dari canvas, pakai resolusi asli (sc > 1 berarti perlu upscale)
+          const useW = sc >= 1 ? Math.round(iw) : W;
+          const useH = sc >= 1 ? Math.round(ih) : H;
+          const scFinal = Math.min(useW/iw, useH/ih);
+          const dw=Math.round(iw*scFinal), dh=Math.round(ih*scFinal);
+          const dx=Math.round((useW-dw)/2), dy=Math.round((useH-dh)/2);
+
+          const cv=document.createElement('canvas');
+          cv.width=useW; cv.height=useH;
+          const ctx=cv.getContext('2d');
+          ctx.imageSmoothingEnabled=true;
+          ctx.imageSmoothingQuality='high';
+
+          // Background putih
+          ctx.fillStyle='#f8f8f8';
+          ctx.fillRect(0,0,useW,useH);
+
+          // Shadow di bawah gambar (proporsional terhadap ukuran canvas)
+          const sh=Math.round(useH*0.016);
+          const blur=Math.round(useH*0.028);
+          ctx.save();
+          ctx.shadowColor='rgba(0,0,0,0.30)';
+          ctx.shadowBlur=blur;
+          ctx.shadowOffsetX=0;
+          ctx.shadowOffsetY=sh;
+          ctx.fillStyle='#fff';
+          ctx.fillRect(dx,dy,dw,dh);
+          ctx.restore();
+
+          // Gambar asli di atas shadow (tanpa shadow effect agar tidak double)
+          ctx.drawImage(im,dx,dy,dw,dh);
+
+          if(addNums){
+            const fsize=Math.max(18,Math.round(useH*0.016));
+            const txt=`${i+1} / ${imgs.length}`;
+            ctx.save();
+            ctx.font=`700 ${fsize}px -apple-system,system-ui,sans-serif`;
+            const tw=ctx.measureText(txt).width,pw=tw+28,ph=fsize+14,px=useW-pw-20,py=20;
+            ctx.fillStyle='rgba(0,0,0,.55)';pill(ctx,px,py,pw,ph,Math.round(ph/2));ctx.fill();
+            ctx.fillStyle='#fff';ctx.textAlign='center';ctx.textBaseline='middle';
+            ctx.fillText(txt,px+pw/2,py+ph/2);ctx.restore();
+          }
+
+          // Export sebagai PNG (lossless) agar kualitas tidak turun
+          // JPEG q=1.0 (maksimal) — PDF embed JPEG native tanpa re-compress = kualitas HD
+          pages.push({dataURL: cv.toDataURL('image/jpeg',1.0), w: useW, h: useH});
+          res();
+        };
+        im.onerror=res;im.src=imgs[i].dataURL;
+      });
+    }
+    setProg(87);document.getElementById('bTxt').textContent='Membangun PDF...';await tick();
+    pdfBytes=buildPDF(pages);
+    setProg(100);await tick();
+    document.getElementById('bNorm').style.display='flex';
+    document.getElementById('bLoad').style.display='none';
+    btn.disabled=false;
+    document.getElementById('dlArea').classList.remove('h');
+    document.getElementById('pgLbl').textContent=`${imgs.length} halaman`;
+    toast('✅ PDF siap didownload!');
+    document.getElementById('dlArea').scrollIntoView({behavior:'smooth',block:'nearest'});
+  }catch(err){
+    console.error(err);
+    document.getElementById('bNorm').style.display='flex';
+    document.getElementById('bLoad').style.display='none';
+    btn.disabled=false;setProg(0);toast('❌ Error. Coba lagi.');
+  }
+}
+
+function tick(){return new Promise(r=>setTimeout(r,16));}
+function pill(ctx,x,y,w,h,r){
+  ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);
+  ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath();
+}
+
+function buildPDF(pages){
+  function toBytes(d){var b64=d.split(',')[1],bin=atob(b64),b=new Uint8Array(bin.length);for(var j=0;j<bin.length;j++)b[j]=bin.charCodeAt(j);return b;}
+  var bufs=pages.map(function(pg){return toBytes(pg.dataURL);});
+  var parts=[],off=0,offs={},nid=1;
+  function s2b(s){var b=new Uint8Array(s.length);for(var j=0;j<s.length;j++)b[j]=s.charCodeAt(j)&0xff;return b;}
+  function p(s){var b=s2b(s);parts.push(b);off+=b.length;}
+  function pb(b){parts.push(b);off+=b.length;}
+  var cat=nid++,pgs=nid++,n=pages.length;
+  var pid=[],iid=[],cid=[];
+  for(var x=0;x<n;x++){pid.push(nid++);iid.push(nid++);cid.push(nid++);}
+  p('%PDF-1.4\n%\xFF\xFF\xFF\xFF\n');
+  offs[cat]=off;p(cat+' 0 obj\n<</Type/Catalog/Pages '+pgs+' 0 R>>\nendobj\n');
+  offs[pgs]=off;p(pgs+' 0 obj\n<</Type/Pages/Kids['+pid.map(function(i){return i+' 0 R';}).join(' ')+' ]/Count '+n+'>>\nendobj\n');
+  for(var i=0;i<n;i++){
+    var PW=pages[i].w,PH=pages[i].h;
+    offs[iid[i]]=off;
+    p(iid[i]+' 0 obj\n<</Type/XObject/Subtype/Image/Width '+PW+'/Height '+PH+'/ColorSpace/DeviceRGB/BitsPerComponent 8/Filter/DCTDecode/Length '+bufs[i].length+'>>\nstream\n');
+    pb(bufs[i]);p('\nendstream\nendobj\n');
+    var cm=s2b('q '+PW+' 0 0 '+PH+' 0 0 cm /Im'+i+' Do Q');
+    offs[cid[i]]=off;p(cid[i]+' 0 obj\n<</Length '+cm.length+'>>\nstream\n');pb(cm);p('\nendstream\nendobj\n');
+    offs[pid[i]]=off;p(pid[i]+' 0 obj\n<</Type/Page/Parent '+pgs+' 0 R/MediaBox[0 0 '+PW+' '+PH+']/Contents '+cid[i]+' 0 R/Resources<</XObject<</Im'+i+' '+iid[i]+' 0 R>>>>>>\nendobj\n');
+  }
+  var xo=off,mx=Math.max.apply(null,Object.keys(offs).map(Number));
+  var xref='xref\n0 '+(mx+1)+'\n0000000000 65535 f \n';
+  for(var i=1;i<=mx;i++)xref+=offs[i]!==undefined?(String(offs[i]).padStart(10,'0')+' 00000 n \n'):'0000000000 65535 f \n';
+  p(xref);p('trailer\n<</Size '+(mx+1)+'/Root '+cat+' 0 R>>\nstartxref\n'+xo+'\n%%EOF\n');
+  var tot=parts.reduce(function(s,b){return s+b.length;},0),out=new Uint8Array(tot),pos=0;
+  for(var k=0;k<parts.length;k++){out.set(parts[k],pos);pos+=parts[k].length;}
+  return out;
+}
+
+function dlPDF(){
+  if(!pdfBytes)return;
+  const blob=new Blob([pdfBytes],{type:'application/pdf'});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement('a');
+  a.href=url;
+  a.download=`${(document.getElementById('hName').textContent||'linkedin').replace(/\s+/g,'-').toLowerCase()}-${Date.now()}.pdf`;
+  document.body.appendChild(a);a.click();document.body.removeChild(a);
+  setTimeout(()=>URL.revokeObjectURL(url),5000);
+  document.getElementById('dlbSub').textContent=`${imgs.length} halaman · Cek folder Downloads kamu`;
+  showDlb();
+  showDlNotif(`${imgs.length} halaman telah tersimpan di folder Downloads kamu`);
+}
+let dlbT;
+function showDlb(){const b=document.getElementById('dlb');b.classList.add('on');clearTimeout(dlbT);dlbT=setTimeout(()=>b.classList.remove('on'),4500);}
+function closeDlb(){clearTimeout(dlbT);document.getElementById('dlb').classList.remove('on');}
+
+let _dlnt;
+function showDlNotif(sub){
+  const el=document.getElementById('dlnotif');
+  document.getElementById('dlnotifSub').textContent=sub||'File tersimpan di folder Downloads kamu';
+  el.classList.add('on');
+  clearTimeout(_dlnt);
+  _dlnt=setTimeout(()=>el.classList.remove('on'),6000);
+}
+function closeDlNotif(){clearTimeout(_dlnt);document.getElementById('dlnotif').classList.remove('on');}
+
+function resetApp(){
+  imgs=[];pdfBytes=null;renderGallery();
+  document.getElementById('dlArea').classList.add('h');
+  document.getElementById('bNorm').style.display='flex';
+  document.getElementById('bLoad').style.display='none';
+  document.getElementById('cvBtn').disabled=false;
+  setProg(0);toast('Reset!');
+  document.getElementById('pgHome').scrollTo({top:0,behavior:'smooth'});
+}
+
+function openMod(src){document.getElementById('modImg').src=src;document.getElementById('mod').classList.add('on');}
+function closeMod(){document.getElementById('mod').classList.remove('on');}
+
+let _tt;
+function toast(msg){const el=document.getElementById('toast');el.textContent=msg;el.classList.add('on');clearTimeout(_tt);_tt=setTimeout(()=>el.classList.remove('on'),2600);}
+
+let _dpi=null;
+window.addEventListener('beforeinstallprompt',e=>{
+  e.preventDefault();_dpi=e;
+  document.getElementById('instBtn').classList.add('on');
+  document.getElementById('icCard').classList.remove('h');
+});
+function triggerInstall(){
+  if(!_dpi){
+    // Jelaskan kenapa install tidak tersedia
+    if(location.protocol==='file:'){
+      toast('⚠️ Host file ini di server HTTPS untuk install');
+    } else if(!window.isSecureContext){
+      toast('⚠️ Butuh HTTPS untuk install app');
+    } else {
+      toast('⏳ Tombol install belum tersedia. Coba buka di Chrome/Edge');
+    }
+    return;
+  }
+  _dpi.prompt();
+  _dpi.userChoice.then(r=>{
+    if(r.outcome==='accepted'){
+      toast('App terinstall! 🎉');
+      document.getElementById('icCard').classList.add('h');
+      document.getElementById('instBtn').classList.remove('on');
+    } else {
+      toast('Instalasi dibatalkan');
+    }
+    _dpi=null;
+  });
+}
+
+// ===================== PWA SUPPORT =====================
+// Default icon (LinkedIn SVG sebagai data URI)
+const DEFAULT_ICON_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="100" fill="#0A66C2"/><path d="M130 173h60v180h-60V173zm30-80a35 35 0 110 70 35 35 0 010-70zM218 173h58v27h1c7-14 26-27 55-27 59 0 68 39 68 89V353h-60V274c0-22-1-51-31-51s-31 24-31 49V353h-60V173z" fill="white"/></svg>`;
+
+let _pwaIconDataUrl = null;
+
+function getPWAIconUrl() {
+  return _pwaIconDataUrl || ('data:image/svg+xml,' + encodeURIComponent(DEFAULT_ICON_SVG));
+}
+
+function buildManifest(appName, iconUrl) {
+  // Pastikan icon PNG (bukan SVG) karena Chrome butuh PNG untuk PWA
+  const isPng = iconUrl && iconUrl.startsWith('data:image/png');
+  const isSvg = iconUrl && iconUrl.startsWith('data:image/svg');
+  const iconType = isPng ? 'image/png' : (isSvg ? 'image/svg+xml' : 'image/png');
+  const startUrl = location.protocol==='file:' ? './' : (window.location.href.split('?')[0].split('#')[0]);
+  const scopeUrl = location.protocol==='file:' ? './' : (startUrl.substring(0, startUrl.lastIndexOf('/')+1));
+  const manifest = {
+    name: appName || 'PDF for LinkedIn',
+    short_name: appName || 'PDF LinkedIn',
+    description: 'Buat PDF carousel LinkedIn dari gambar',
+    start_url: startUrl,
+    scope: scopeUrl,
+    display: 'standalone',
+    orientation: 'portrait-primary',
+    background_color: '#0A66C2',
+    theme_color: '#0A66C2',
+    icons: [
+      { src: iconUrl, sizes: '192x192', type: iconType, purpose: 'any maskable' },
+      { src: iconUrl, sizes: '512x512', type: iconType, purpose: 'any maskable' }
+    ]
+  };
+  return manifest;
+}
+
+function injectManifest(appName, iconUrl) {
+  const manifestData = buildManifest(appName, iconUrl);
+  const blob = new Blob([JSON.stringify(manifestData)], {type: 'application/json'});
+  const url = URL.createObjectURL(blob);
+  let link = document.getElementById('pwaManifest');
+  if (!link) {
+    link = document.createElement('link');
+    link.rel = 'manifest';
+    link.id = 'pwaManifest';
+    document.head.appendChild(link);
+  }
+  if (link._prevUrl) URL.revokeObjectURL(link._prevUrl);
+  link.href = url;
+  link._prevUrl = url;
+
+  // Update apple touch icon juga
+  const ati = document.getElementById('appleTouchIcon');
+  if (ati) ati.href = iconUrl;
+}
+
+// Register Service Worker
+function registerSW() {
+  if (!('serviceWorker' in navigator)) return;
+  if (location.protocol === 'file:') { console.warn('PWA tidak bisa dari file://'); return; }
+  var swCode = "const CACHE='pdflinkedin-v2';" +
+    "self.addEventListener('install',function(e){self.skipWaiting();});" +
+    "self.addEventListener('activate',function(e){e.waitUntil(clients.claim());});" +
+    "self.addEventListener('fetch',function(e){" +
+    "if(e.request.mode==='navigate'){e.respondWith(caches.open(CACHE).then(function(c){" +
+    "return fetch(e.request).then(function(r){c.put(e.request,r.clone());return r;}).catch(function(){return caches.match(e.request);});}));return;}" +
+    "e.respondWith(caches.match(e.request).then(function(r){return r||fetch(e.request);}));});";
+  try {
+    var blob = new Blob([swCode], {type:'application/javascript'});
+    var swUrl = URL.createObjectURL(blob);
+    navigator.serviceWorker.register(swUrl, {scope: './'})
+      .then(function(reg){ console.log('SW registered:', reg.scope); })
+      .catch(function(err){ console.warn('Blob SW gagal (normal untuk single HTML file):', err.message); });
+  } catch(e) { console.warn('SW error:', e); }
+}
+
+
+// applyIcon dan setAppName sudah didefinisikan di atas, cukup patch via wrapper aman
+// Tidak pakai override pattern (menyebabkan infinite loop)
+// PWA manifest update dipanggil langsung setelah fungsi asli selesai
+const _pwaHookIcon = function(src) {
+  _pwaIconDataUrl = src;
+  const appName = document.getElementById('hName').textContent;
+  injectManifest(appName, src);
+  toast('Ikon app diperbarui! Install ulang untuk gunakan ikon baru.');
+};
+const _pwaHookName = function(v) {
+  const appName = (v||'').trim() || 'PDF for LinkedIn';
+  injectManifest(appName, getPWAIconUrl());
+};
+
+// Init PWA
+(function initPWA() {
+  try {
+    const savedIcon = localStorage.getItem('appIcon');
+    if (savedIcon) _pwaIconDataUrl = savedIcon;
+    const appName = localStorage.getItem('appName') || 'PDF for LinkedIn';
+    injectManifest(appName, getPWAIconUrl());
+    registerSW();
+  } catch(e) { console.warn('PWA init error:', e); }
+})();
+
+// Track install event
+window.addEventListener('appinstalled', () => {
+  toast('✅ App berhasil diinstall!');
+  document.getElementById('instBtn').classList.remove('on');
+  document.getElementById('icCard').classList.add('h');
+  _dpi = null;
+});
+</script>
+</body>
+</html>
